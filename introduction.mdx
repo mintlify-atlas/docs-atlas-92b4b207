@@ -19,7 +19,7 @@ PokéDex Fleek transforms your mobile device into an intelligent Pokémon identi
   </Card>
   
   <Card title="Color Matching Algorithm" icon="palette">
-    Calculates dominant colors in CIELAB color space and uses Euclidean Distance to find the closest matching Pokémon
+    Extracts dominant colors and converts to HSL hue values to match Pokémon by color ranges
   </Card>
   
   <Card title="Dexter Voice Narration" icon="volume-high">
@@ -60,16 +60,21 @@ Showcase the capabilities of on-device machine learning and color analysis algor
 
 The app follows a sophisticated matching algorithm:
 
-1. **Detection**: Uses vision AI models to classify the target object
-2. **Analysis**: Calculates the dominant color in CIELAB color space for perceptual accuracy
-3. **Matching**: Applies Euclidean Distance formula to find the closest Pokémon color:
+1. **Detection**: Uses vision AI models to classify the target object (planned feature)
+2. **Analysis**: Extracts the dominant color from the camera frame using react-native-image-colors
+3. **Matching**: Converts the color to HSL hue (0-360°) and matches against Pokémon color ranges:
    
-   $$d = \sqrt{(L_2 - L_1)^2 + (A_2 - A_1)^2 + (B_2 - B_1)^2}$$
+   ```javascript
+   const hue = hexToHue(detectedHex);
+   const match = POKEMON_DB.find(p => 
+     hue >= p.colorRange.hueMin && hue <= p.colorRange.hueMax
+   );
+   ```
 
 4. **Feedback**: Dexter's voice narrates the Pokédex entry via Text-to-Speech
 
 <Note>
-The CIELAB color space is used instead of RGB for greater perceptual accuracy to how humans perceive color differences.
+HSL hue values are used for color matching because they align better with how humans perceive color families (red, blue, green, etc.) and remain consistent across different lighting conditions.
 </Note>
 
 ## Architecture

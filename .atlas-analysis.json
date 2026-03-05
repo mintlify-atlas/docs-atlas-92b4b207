@@ -50,7 +50,7 @@
   },
   "keyFeatures": [
     "Real-time camera scanning with computer vision",
-    "Color-based Pokémon matching using Euclidean distance in LAB color space",
+    "Color-based Pokémon matching using HSL hue range matching",
     "AI-powered object detection with TensorFlow.js",
     "Spanish Text-to-Speech narration for Pokédex entries",
     "Integration with PokéAPI for comprehensive Pokémon data",

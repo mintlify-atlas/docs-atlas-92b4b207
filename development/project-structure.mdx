@@ -134,7 +134,7 @@ ColorService.findClosestPokemon(targetColor, pokemonPalette)
 ```
 
 <Note>
-The Euclidean distance formula works in 3D RGB space. For LAB color space (more perceptually accurate), you'd need to convert RGB → LAB first.
+The Euclidean distance formula works in 3D RGB space. Note: The actual scanner implementation uses HSL hue range matching rather than RGB Euclidean distance for better color family grouping.
 </Note>
 
 ### `/src/navigation/` - Routing
