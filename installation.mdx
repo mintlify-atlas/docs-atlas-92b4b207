@@ -1,0 +1,485 @@
+---
+title: Installation
+description: Complete installation and configuration guide for PokéDex Fleek
+---
+
+# Installation Guide
+
+This guide provides comprehensive instructions for setting up PokéDex Fleek development environment on your system.
+
+## System Requirements
+
+### Minimum Requirements
+
+<CardGroup cols={2}>
+  <Card title="Operating System">
+    - **macOS**: 12.0+ (for iOS development)
+    - **Windows**: 10/11 (for Android only)
+    - **Linux**: Ubuntu 20.04+ (for Android only)
+  </Card>
+  
+  <Card title="Hardware">
+    - **RAM**: 8GB minimum, 16GB recommended
+    - **Storage**: 20GB free space
+    - **Physical Device**: Android or iOS device with camera
+  </Card>
+</CardGroup>
+
+### Software Requirements
+
+| Software | Version | Required For |
+|----------|---------|-------------|
+| Node.js | 18.x or higher | All platforms |
+| npm | 9.x or higher | All platforms |
+| Expo CLI | Latest | All platforms |
+| Android Studio | Latest | Android development |
+| Xcode | 14+ | iOS development |
+| CocoaPods | 1.11+ | iOS development |
+| Java JDK | 17 | Android development |
+
+## Development Environment Setup
+
+### 1. Install Node.js and npm
+
+<Tabs>
+  <Tab title="macOS">
+    Using Homebrew:
+    ```bash
+    brew install node
+    ```
+    
+    Verify installation:
+    ```bash
+    node --version  # Should output v18.x.x or higher
+    npm --version   # Should output 9.x.x or higher
+    ```
+  </Tab>
+  
+  <Tab title="Windows">
+    1. Download the installer from [nodejs.org](https://nodejs.org/)
+    2. Run the installer and follow the setup wizard
+    3. Restart your terminal
+    
+    Verify installation:
+    ```bash
+    node --version
+    npm --version
+    ```
+  </Tab>
+  
+  <Tab title="Linux">
+    Using NodeSource repository:
+    ```bash
+    curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+    ```
+    
+    Verify installation:
+    ```bash
+    node --version
+    npm --version
+    ```
+  </Tab>
+</Tabs>
+
+### 2. Install Expo CLI
+
+```bash
+npm install -g expo-cli
+```
+
+Verify installation:
+```bash
+expo --version
+```
+
+### 3. Clone and Install Project
+
+<Steps>
+  <Step title="Clone Repository">
+    ```bash
+    git clone https://github.com/yourusername/pokedex-fleek.git
+    cd pokedex-fleek
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ```bash
+    npm install
+    ```
+    
+    This installs all packages from `package.json`, including:
+    
+    <Accordion title="View Key Dependencies">
+    ```json
+    {
+      "expo": "~54.0.33",
+      "react": "19.1.0",
+      "react-native": "0.81.5",
+      "react-native-vision-camera": "^4.7.3",
+      "@react-navigation/native": "^7.1.28",
+      "@react-navigation/native-stack": "^7.13.0",
+      "expo-speech": "~14.0.8",
+      "nativewind": "^4.2.2",
+      "react-native-reanimated": "~4.1.1",
+      "react-native-svg": "15.12.1",
+      "tailwindcss": "^3.4.19"
+    }
+    ```
+    </Accordion>
+  </Step>
+</Steps>
+
+## Platform-Specific Setup
+
+### Android Development
+
+<Steps>
+  <Step title="Install Android Studio">
+    1. Download from [developer.android.com](https://developer.android.com/studio)
+    2. Run the installer
+    3. During setup, ensure these components are installed:
+       - Android SDK
+       - Android SDK Platform (API 33 or higher)
+       - Android Virtual Device (optional)
+  </Step>
+  
+  <Step title="Configure Environment Variables">
+    <Tabs>
+      <Tab title="macOS/Linux">
+        Add to `~/.bashrc`, `~/.zshrc`, or `~/.bash_profile`:
+        
+        ```bash
+        export ANDROID_HOME=$HOME/Library/Android/sdk
+        export PATH=$PATH:$ANDROID_HOME/emulator
+        export PATH=$PATH:$ANDROID_HOME/platform-tools
+        ```
+        
+        Apply changes:
+        ```bash
+        source ~/.zshrc  # or ~/.bashrc
+        ```
+      </Tab>
+      
+      <Tab title="Windows">
+        1. Open System Properties → Environment Variables
+        2. Add new user variable:
+           - Name: `ANDROID_HOME`
+           - Value: `C:\Users\YourUsername\AppData\Local\Android\Sdk`
+        3. Edit Path variable and add:
+           - `%ANDROID_HOME%\platform-tools`
+           - `%ANDROID_HOME%\emulator`
+      </Tab>
+    </Tabs>
+    
+    Verify:
+    ```bash
+    adb --version
+    ```
+  </Step>
+  
+  <Step title="Enable USB Debugging on Device">
+    1. Open Settings on your Android device
+    2. Go to "About phone"
+    3. Tap "Build number" 7 times to enable Developer options
+    4. Go back to Settings → Developer options
+    5. Enable "USB debugging"
+    6. Connect device via USB
+    7. Accept the "Allow USB debugging" prompt on device
+    
+    Verify connection:
+    ```bash
+    adb devices
+    ```
+    
+    You should see your device listed.
+  </Step>
+</Steps>
+
+### iOS Development
+
+<Warning>
+iOS development requires macOS with Xcode. Windows and Linux users can only develop for Android.
+</Warning>
+
+<Steps>
+  <Step title="Install Xcode">
+    1. Download Xcode from the Mac App Store
+    2. Open Xcode and install additional components when prompted
+    3. Accept the license agreement:
+       ```bash
+       sudo xcodebuild -license accept
+       ```
+  </Step>
+  
+  <Step title="Install Command Line Tools">
+    ```bash
+    xcode-select --install
+    ```
+    
+    Verify:
+    ```bash
+    xcode-select -p
+    ```
+  </Step>
+  
+  <Step title="Install CocoaPods">
+    ```bash
+    sudo gem install cocoapods
+    ```
+    
+    Verify:
+    ```bash
+    pod --version
+    ```
+  </Step>
+  
+  <Step title="Configure iOS Device">
+    1. Connect your iOS device via USB
+    2. Unlock the device
+    3. Tap "Trust This Computer" when prompted
+    4. Open Xcode → Window → Devices and Simulators
+    5. Verify your device appears in the list
+  </Step>
+</Steps>
+
+## Expo Development Build Setup
+
+<Warning>
+**Important**: PokéDex Fleek uses custom native modules (`react-native-vision-camera`) that are **not compatible with Expo Go**. You must create a development build.
+</Warning>
+
+### Generate Native Code
+
+```bash
+npx expo prebuild
+```
+
+This command:
+- Generates the `android/` directory with Android native project
+- Generates the `ios/` directory with iOS native project  
+- Configures native modules based on `app.json`
+
+<Note>
+The `prebuild` command uses the configuration from `app.json` to set up:
+- App name and bundle identifier
+- Permissions (camera, microphone)
+- Plugins (react-native-vision-camera, react-native-video)
+- Icons and splash screens
+</Note>
+
+### Build and Run Development Build
+
+<CodeGroup>
+```bash Android
+npx expo run:android
+```
+
+```bash iOS
+npx expo run:ios
+```
+</CodeGroup>
+
+The first build will take 5-15 minutes as it:
+1. Downloads native dependencies
+2. Compiles native code
+3. Installs the development build on your device
+
+Subsequent builds will be faster.
+
+## Camera Permission Configuration
+
+PokéDex Fleek requires camera access to function. The permissions are pre-configured in `app.json`:
+
+### iOS Permissions
+
+```json app.json
+"ios": {
+  "infoPlist": {
+    "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera"
+  }
+}
+```
+
+### Android Permissions
+
+```json app.json
+"android": {
+  "permissions": [
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO"
+  ]
+}
+```
+
+### Vision Camera Plugin
+
+```json app.json
+"plugins": [
+  [
+    "react-native-vision-camera",
+    {
+      "enableCodeScanner": true,
+      "enableMicrophonePermission": false
+    }
+  ]
+]
+```
+
+<Note>
+If you modify permissions in `app.json`, you must run `npx expo prebuild --clean` to regenerate the native projects.
+</Note>
+
+## Verification Steps
+
+Verify your installation is complete:
+
+<Steps>
+  <Step title="Check Development Server">
+    Start the Expo dev server:
+    ```bash
+    npx expo start
+    ```
+    
+    You should see:
+    - QR code (though you can't use it with Expo Go)
+    - Development server running on port 8081
+    - Options menu for running on different platforms
+  </Step>
+  
+  <Step title="Test Camera Access">
+    1. Launch the app on your physical device
+    2. Navigate to the Scanner/Camera screen
+    3. Grant camera permissions when prompted
+    4. Verify camera feed is visible
+  </Step>
+  
+  <Step title="Test Color Detection">
+    1. Point camera at a colorful object
+    2. Capture the image
+    3. Verify that:
+       - Object is detected
+       - Color is extracted
+       - Pokémon match is displayed
+       - Audio narration plays (if enabled)
+  </Step>
+</Steps>
+
+## Development Workflow
+
+Once installed, use these commands for daily development:
+
+```bash
+# Start development server (with live reload)
+npx expo start
+
+# Run on Android device
+npx expo run:android
+
+# Run on iOS device
+npx expo run:ios
+
+# Clean rebuild (if you encounter issues)
+npx expo prebuild --clean
+npx expo run:android  # or run:ios
+```
+
+<Note>
+**Fast Refresh**: After the initial build, you can make JavaScript/TypeScript changes and they'll hot-reload automatically without rebuilding the native code.
+</Note>
+
+## Troubleshooting Installation Issues
+
+<AccordionGroup>
+  <Accordion title="Android Build Fails: SDK Not Found">
+    Ensure `ANDROID_HOME` is set correctly:
+    
+    ```bash
+    echo $ANDROID_HOME  # Should output SDK path
+    ```
+    
+    If not set, follow the environment variables setup in the Android section.
+  </Accordion>
+  
+  <Accordion title="iOS Build Fails: CocoaPods Error">
+    Clean and reinstall pods:
+    
+    ```bash
+    cd ios
+    rm -rf Pods Podfile.lock
+    pod install
+    cd ..
+    npx expo run:ios
+    ```
+  </Accordion>
+  
+  <Accordion title="Metro Bundler Port Conflict">
+    If port 8081 is in use:
+    
+    ```bash
+    # Find and kill the process
+    lsof -ti:8081 | xargs kill -9
+    
+    # Or use a different port
+    npx expo start --port 8082
+    ```
+  </Accordion>
+  
+  <Accordion title="Cannot Connect to Device">
+    **Android:**
+    ```bash
+    # Restart ADB server
+    adb kill-server
+    adb start-server
+    adb devices
+    ```
+    
+    **iOS:**
+    - Unplug and replug device
+    - Ensure device is unlocked
+    - Re-trust the computer on device
+  </Accordion>
+  
+  <Accordion title="Prebuild Fails">
+    Clear Expo cache and retry:
+    
+    ```bash
+    npx expo prebuild --clean
+    ```
+    
+    This removes existing `ios/` and `android/` directories and regenerates them.
+  </Accordion>
+  
+  <Accordion title="Native Module Not Found Error">
+    If you see errors about missing native modules:
+    
+    1. Ensure you're not using Expo Go
+    2. Rebuild the native app:
+       ```bash
+       npx expo run:android  # or run:ios
+       ```
+    3. If issue persists, clean rebuild:
+       ```bash
+       npx expo prebuild --clean
+       npx expo run:android
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Start scanning and matching Pokémon
+  </Card>
+  
+  <Card title="Architecture Overview" icon="sitemap" href="/introduction#architecture">
+    Learn about the project structure
+  </Card>
+</CardGroup>
+
+---
+
+<Note>
+**Need more help?** Check the [Expo documentation](https://docs.expo.dev/) or [React Native Vision Camera docs](https://react-native-vision-camera.com/) for platform-specific issues.
+</Note>

@@ -1,0 +1,531 @@
+---
+title: Running Locally
+description: Complete guide to setting up and running PokéDex Fleek on your local machine
+icon: play
+---
+
+## Prerequisites
+
+Before you start, ensure you have the following installed:
+
+<AccordionGroup>
+  <Accordion title="Node.js & npm" icon="node-js">
+    ```bash
+    # Check your Node version (v18+ recommended)
+    node --version
+    npm --version
+    
+    # Install Node.js from https://nodejs.org/
+    ```
+  </Accordion>
+
+  <Accordion title="Expo CLI" icon="mobile">
+    ```bash
+    # Install Expo CLI globally
+    npm install -g expo-cli
+    
+    # Verify installation
+    expo --version
+    ```
+  </Accordion>
+
+  <Accordion title="Android Studio (for Android)" icon="android">
+    1. Download from https://developer.android.com/studio
+    2. Install Android SDK (API 33+)
+    3. Configure `ANDROID_HOME` environment variable:
+       ```bash
+       export ANDROID_HOME=$HOME/Android/Sdk
+       export PATH=$PATH:$ANDROID_HOME/emulator
+       export PATH=$PATH:$ANDROID_HOME/platform-tools
+       ```
+    4. Create or start an Android Virtual Device (AVD)
+  </Accordion>
+
+  <Accordion title="Xcode (for iOS - macOS only)" icon="apple">
+    1. Install Xcode from the App Store
+    2. Install Xcode Command Line Tools:
+       ```bash
+       xcode-select --install
+       ```
+    3. Install CocoaPods:
+       ```bash
+       sudo gem install cocoapods
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd pokedex-fleek
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+This will install all dependencies from `package.json`:
+
+<Tabs>
+  <Tab title="Core Dependencies">
+    - `expo` v54.0.33 - Development framework
+    - `react` 19.1.0 - UI library
+    - `react-native` 0.81.5 - Mobile framework
+  </Tab>
+  
+  <Tab title="Navigation">
+    - `@react-navigation/native` v7.1.28
+    - `@react-navigation/native-stack` v7.13.0
+  </Tab>
+  
+  <Tab title="Camera & AI">
+    - `react-native-vision-camera` v4.7.3 - Camera API
+    - `react-native-image-colors` v2.5.1 - Color extraction
+  </Tab>
+  
+  <Tab title="Audio">
+    - `expo-av` v16.0.8 - Background music
+    - `expo-speech` v14.0.8 - Text-to-speech
+  </Tab>
+</Tabs>
+
+### 3. Prebuild Native Code
+
+Since PokéDex Fleek uses native modules (camera, vision), you need to generate iOS/Android native projects:
+
+```bash
+npx expo prebuild
+```
+
+<Note>
+This creates `ios/` and `android/` directories with native code. Only run this once unless you change native dependencies.
+</Note>
+
+## Development Server
+
+### Starting the Dev Server
+
+Run the Expo development server:
+
+```bash
+npm start
+# or
+expo start
+```
+
+You'll see a QR code and menu options:
+
+```text
+› Metro waiting on exp://192.168.1.100:8081
+› Scan the QR code above with Expo Go (Android) or the Camera app (iOS)
+
+› Press a │ open Android
+› Press i │ open iOS simulator
+› Press w │ open web
+
+› Press r │ reload app
+› Press m │ toggle menu
+```
+
+<Warning>
+**Expo Go will NOT work** with this project because it uses custom native modules (`react-native-vision-camera`). You **must** use development builds.
+</Warning>
+
+## Running on Android
+
+### Option 1: Physical Device (Recommended)
+
+1. **Enable Developer Options on your Android device:**
+   - Go to Settings → About Phone
+   - Tap "Build Number" 7 times
+   - Go back to Settings → Developer Options
+   - Enable "USB Debugging"
+
+2. **Connect your device via USB**
+
+3. **Verify device connection:**
+   ```bash
+   adb devices
+   # List of devices attached
+   # ABC123XYZ    device
+   ```
+
+4. **Run the app:**
+   ```bash
+   npm run android
+   # or
+   npx expo run:android
+   ```
+
+### Option 2: Android Emulator
+
+1. **Start Android Studio AVD Manager:**
+   ```bash
+   # List available emulators
+   emulator -list-avds
+   
+   # Start an emulator
+   emulator -avd Pixel_6_API_33
+   ```
+
+2. **Run the app:**
+   ```bash
+   npm run android
+   ```
+
+<Tip>
+The first build takes 5-10 minutes. Subsequent builds are much faster (30-60 seconds).
+</Tip>
+
+## Running on iOS (macOS only)
+
+### Option 1: iOS Simulator
+
+1. **Open Simulator:**
+   ```bash
+   open -a Simulator
+   ```
+
+2. **Install pods (first time only):**
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
+
+3. **Run the app:**
+   ```bash
+   npm run ios
+   # or
+   npx expo run:ios
+   ```
+
+<Warning>
+The **camera does NOT work in iOS Simulator**. You must use a physical device for scanner features.
+</Warning>
+
+### Option 2: Physical iPhone/iPad
+
+1. **Connect your device via USB**
+
+2. **Open Xcode and configure signing:**
+   ```bash
+   open ios/PokedexFleek.xcworkspace
+   ```
+   - Select your device in the toolbar
+   - Go to Signing & Capabilities
+   - Add your Apple Developer account
+   - Select your team
+
+3. **Run from terminal:**
+   ```bash
+   npx expo run:ios --device
+   ```
+
+## Hot Reload & Fast Refresh
+
+### Fast Refresh (Automatic)
+
+- **Enabled by default** - saves files and UI updates instantly
+- Preserves component state during most edits
+- Works for React component changes
+
+### Manual Reload
+
+If you need to force a reload:
+
+<Tabs>
+  <Tab title="Android">
+    - Shake device or press `Ctrl+M` (emulator)
+    - Tap "Reload"
+    - Or press `r` in Metro terminal
+  </Tab>
+  
+  <Tab title="iOS">
+    - Shake device or press `Cmd+D` (simulator)
+    - Tap "Reload"
+    - Or press `r` in Metro terminal
+  </Tab>
+</Tabs>
+
+### When to Reload Manually
+
+- After changing native code or dependencies
+- After modifying `app.json` or `babel.config.js`
+- If Fast Refresh isn't working properly
+- After changing environment variables
+
+## Debugging
+
+### React Native DevTools
+
+#### Method 1: Chrome DevTools (Legacy)
+
+1. Open the developer menu (shake device)
+2. Tap "Debug Remote JS"
+3. Opens `http://localhost:8081/debugger-ui` in Chrome
+4. Open Chrome DevTools (`F12` or `Cmd+Option+I`)
+
+<Note>
+Remote debugging is **deprecated** and doesn't work with the New Architecture.
+</Note>
+
+#### Method 2: Flipper (Recommended)
+
+1. **Install Flipper:**
+   - Download from https://fbflipper.com/
+
+2. **Start Flipper:**
+   ```bash
+   # Run your app
+   npm run android
+   
+   # Flipper should auto-detect the app
+   ```
+
+3. **Features:**
+   - Layout Inspector
+   - Network requests
+   - Logs viewer
+   - React DevTools integration
+
+#### Method 3: Expo Dev Tools
+
+```bash
+# Start with dev tools
+expo start --dev-client
+
+# Open in browser
+http://localhost:8081
+```
+
+### Console Logs
+
+**View logs in terminal:**
+
+<CodeGroup>
+```bash Android
+# Metro bundler logs (automatic)
+npm start
+
+# Android logcat (detailed)
+adb logcat | grep -E "ReactNativeJS|Pokedex"
+
+# Clear logs
+adb logcat -c
+```
+
+```bash iOS
+# Metro bundler logs (automatic)
+npm start
+
+# iOS device logs
+idevicesyslog | grep -E "Pokedex"
+
+# Simulator logs
+xcrun simctl spawn booted log stream --level debug | grep -E "Pokedex"
+```
+</CodeGroup>
+
+### Debugging Tips
+
+<AccordionGroup>
+  <Accordion title="Network Requests" icon="network-wired">
+    Monitor PokéAPI calls:
+    ```javascript
+    // Add logging to API calls
+    fetch(url)
+      .then(res => {
+        console.log('API Response:', res.status);
+        return res.json();
+      })
+      .catch(err => console.error('API Error:', err));
+    ```
+  </Accordion>
+
+  <Accordion title="Camera Issues" icon="camera">
+    Check permissions:
+    ```javascript
+    import { Camera } from 'react-native-vision-camera';
+    
+    const permission = await Camera.getCameraPermissionStatus();
+    console.log('Camera permission:', permission);
+    // Should return: 'granted'
+    ```
+  </Accordion>
+
+  <Accordion title="Color Detection" icon="palette">
+    Debug color extraction:
+    ```javascript
+    const result = await ImageColors.getColors(imagePath);
+    console.log('Detected color:', result.dominant);
+    console.log('Hue value:', hexToHue(result.dominant));
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Common Development Issues
+
+### Metro Bundler Issues
+
+<AccordionGroup>
+  <Accordion title="Port Already in Use" icon="circle-exclamation">
+    **Error:** `Port 8081 already in use`
+    
+    **Solution:**
+    ```bash
+    # Kill process on port 8081
+    lsof -ti:8081 | xargs kill -9
+    
+    # Or use different port
+    npx expo start --port 8082
+    ```
+  </Accordion>
+
+  <Accordion title="Cache Issues" icon="trash">
+    **Error:** Stale cache or outdated modules
+    
+    **Solution:**
+    ```bash
+    # Clear Metro cache
+    npx expo start --clear
+    
+    # Or manually
+    rm -rf node_modules/.cache
+    npm start -- --reset-cache
+    ```
+  </Accordion>
+
+  <Accordion title="Module Not Found" icon="puzzle-piece">
+    **Error:** `Unable to resolve module ...`
+    
+    **Solution:**
+    ```bash
+    # Reinstall dependencies
+    rm -rf node_modules
+    npm install
+    
+    # Rebuild native code
+    npx expo prebuild --clean
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Android-Specific Issues
+
+<AccordionGroup>
+  <Accordion title="Gradle Build Fails" icon="android">
+    **Error:** Gradle build errors
+    
+    **Solution:**
+    ```bash
+    # Clean Gradle cache
+    cd android
+    ./gradlew clean
+    cd ..
+    
+    # Or delete build folders
+    rm -rf android/app/build android/build
+    npm run android
+    ```
+  </Accordion>
+
+  <Accordion title="Camera Not Working" icon="camera">
+    **Error:** Camera shows black screen
+    
+    **Check:**
+    1. Permissions in `AndroidManifest.xml`:
+       ```xml
+       <uses-permission android:name="android.permission.CAMERA" />
+       ```
+    2. Runtime permissions granted
+    3. Camera hardware available (not in emulator)
+  </Accordion>
+</AccordionGroup>
+
+### iOS-Specific Issues
+
+<AccordionGroup>
+  <Accordion title="Pod Install Fails" icon="apple">
+    **Error:** CocoaPods errors
+    
+    **Solution:**
+    ```bash
+    # Update CocoaPods
+    sudo gem install cocoapods
+    
+    # Clean pods
+    cd ios
+    rm -rf Pods Podfile.lock
+    pod install
+    cd ..
+    ```
+  </Accordion>
+
+  <Accordion title="Code Signing Issues" icon="certificate">
+    **Error:** Code signing fails
+    
+    **Solution:**
+    1. Open `ios/PokedexFleek.xcworkspace` in Xcode
+    2. Go to Project Settings → Signing & Capabilities
+    3. Enable "Automatically manage signing"
+    4. Select your development team
+  </Accordion>
+</AccordionGroup>
+
+## Environment Variables
+
+If you add API keys or secrets:
+
+```bash
+# Create .env file (not included in repo)
+POKEAPI_BASE_URL=https://pokeapi.co/api/v2
+OTHER_API_KEY=your_key_here
+```
+
+```javascript
+// Access in code
+import Constants from 'expo-constants';
+
+const apiUrl = Constants.expoConfig.extra.POKEAPI_BASE_URL;
+```
+
+<Warning>
+Never commit `.env` files with secrets to version control. Add to `.gitignore`.
+</Warning>
+
+## Performance Tips
+
+<CardGroup cols={2}>
+  <Card title="Fast Refresh" icon="bolt">
+    Keep Fast Refresh enabled for instant feedback during development.
+  </Card>
+  
+  <Card title="Hermes Engine" icon="rocket">
+    Enabled by default in Expo 54+ for faster startup and lower memory usage.
+  </Card>
+  
+  <Card title="Development Build" icon="hammer">
+    Use custom dev builds instead of Expo Go for full native module support.
+  </Card>
+  
+  <Card title="Incremental Builds" icon="layer-group">
+    After first build, subsequent builds are much faster (30-60s).
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Project Structure" icon="folder-tree" href="/development/project-structure">
+    Understand the codebase architecture
+  </Card>
+  <Card title="Building for Production" icon="hammer" href="/development/building-app">
+    Create release builds with EAS
+  </Card>
+</CardGroup>

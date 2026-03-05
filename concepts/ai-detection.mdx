@@ -1,0 +1,455 @@
+---
+title: 'AI & Machine Learning Integration'
+description: 'How TensorFlow.js and Vision Camera enable real-time Pokémon detection'
+icon: 'brain'
+---
+
+## Overview
+
+PokéDex Fleek combines **computer vision** and **machine learning** to create an intelligent Pokémon detection system. The app uses TensorFlow.js for object classification and react-native-vision-camera for high-performance frame processing.
+
+<Note>
+  Unlike traditional Pokédex apps that rely on manual search, PokéDex Fleek acts as a **field research tool** that analyzes real-world objects through your camera.
+</Note>
+
+## Technology Stack
+
+| Component | Technology | Purpose |
+|-----------|-----------|----------|
+| **ML Framework** | TensorFlow.js | Object detection and classification |
+| **Camera Library** | react-native-vision-camera V4 | Native camera access and frame capture |
+| **Frame Processing** | react-native-worklets-core | 60fps real-time processing |
+| **Color Analysis** | react-native-image-colors | Dominant color extraction |
+| **Model Format** | TensorFlow Lite | Optimized mobile inference |
+
+## TensorFlow.js Role
+
+### Vision Pipeline
+
+The AI detection system follows a multi-stage pipeline:
+
+```mermaid
+graph LR
+    A[Camera Frame] --> B[Frame Processor]
+    B --> C[TensorFlow.js Model]
+    C --> D[Object Classification]
+    D --> E[Color Extraction]
+    E --> F[Pokémon Matching]
+    F --> G[Result Display]
+```
+
+### Current Implementation
+
+The project is structured to support TensorFlow.js integration, with the foundation already in place:
+
+<CardGroup cols={2}>
+  <Card title="Camera Setup" icon="camera">
+    High-performance camera interface using Vision Camera V4 with frame processor support
+  </Card>
+
+  <Card title="Color Detection" icon="palette">
+    Dominant color extraction using `react-native-image-colors` for instant analysis
+  </Card>
+
+  <Card title="Worklets Integration" icon="bolt">
+    Frame processors run on separate threads for 60fps performance
+  </Card>
+
+  <Card title="ML Roadmap" icon="road">
+    TensorFlow Lite models planned for object classification (Person, Animal, Plant, Object)
+  </Card>
+</CardGroup>
+
+## Camera Integration
+
+### Vision Camera Setup
+
+The `ScannerScreen` uses react-native-vision-camera V4 for native camera access:
+
+```javascript src/features/scanner/ScannerScreen.js
+import React, { useEffect, useState, useRef } from 'react';
+import { Camera, useCameraDevice, useFrameProcessor, useCodeScanner } 
+    from 'react-native-vision-camera';
+import { useIsFocused } from '@react-navigation/native';
+import { runAtJS } from 'react-native-worklets-core';
+
+export const ScannerScreen = ({ navigation }) => {
+    const [hasPermission, setHasPermission] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const isFocused = useIsFocused();
+    const device = useCameraDevice('back');
+    const cameraRef = useRef(null);
+
+    // Request camera permissions
+    useEffect(() => {
+        (async () => {
+            const status = await Camera.requestCameraPermission();
+            setHasPermission(status === 'granted');
+        })();
+    }, []);
+
+    // Camera component
+    return (
+        <Camera
+            ref={cameraRef}
+            device={device}
+            isActive={isFocused}
+            style={StyleSheet.absoluteFill}
+            photo={true}
+        />
+    );
+};
+```
+
+### Key Features
+
+<AccordionGroup>
+  <Accordion title="Permission Handling" icon="lock">
+    The app requests camera permissions on mount and handles denied/blocked states:
+    
+    ```javascript
+    const status = await Camera.requestCameraPermission();
+    if (status !== 'granted') {
+        // Show settings prompt
+        Linking.openSettings();
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Focus Management" icon="eye">
+    Camera only activates when the screen is focused, saving battery:
+    
+    ```javascript
+    const isFocused = useIsFocused();
+    
+    <Camera
+        isActive={isFocused}
+        // Only processes frames when screen is visible
+    />
+    ```
+  </Accordion>
+
+  <Accordion title="Photo Capture" icon="camera">
+    High-quality photo capture for color analysis:
+    
+    ```javascript
+    const photo = await cameraRef.current.takePhoto({
+        flash: 'off',
+        skipMetadata: true  // Faster processing
+    });
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Frame Processing Architecture
+
+### Worklets for Real-Time Analysis
+
+**Worklets** are JavaScript functions that run on a separate thread, enabling 60fps frame processing without blocking the UI:
+
+```javascript
+import { Worklets } from 'react-native-worklets-core';
+import { runAtJS } from 'react-native-worklets-core';
+
+const useFrameProcessor = useFrameProcessor((frame) => {
+    'worklet';
+    
+    // This runs on a separate thread at 60fps
+    const pixels = frame.toArrayBuffer();
+    
+    // Run TensorFlow inference
+    const predictions = model.predict(pixels);
+    
+    // Send results back to JS thread
+    runAtJS(handleDetection)(predictions);
+});
+```
+
+<Warning>
+  Frame processors must be marked with `'worklet'` directive and can only call other worklet functions. Use `runAtJS` to communicate with the main JavaScript thread.
+</Warning>
+
+### Current Frame Capture Flow
+
+While full frame processing is planned, the current implementation uses QR code scanning and manual photo capture:
+
+```javascript src/features/scanner/ScannerScreen.js
+const codeScanner = useCodeScanner({
+    codeTypes: ['qr', 'ean-13'],
+    onCodeScanned: async (codes) => {
+        if (isProcessing || codes.length === 0) return;
+
+        setIsProcessing(true);
+
+        // Capture photo when QR code detected
+        const photo = await cameraRef.current.takePhoto({
+            flash: 'off',
+            skipMetadata: true
+        });
+
+        // Extract dominant color
+        const result = await ImageColors.getColors(photo.path, { 
+            fallback: '#000000' 
+        });
+        const detectedHex = result.platform === 'android' 
+            ? result.dominant 
+            : result.background;
+        
+        // Convert to hue and match Pokémon
+        const hue = hexToHue(detectedHex);
+        const match = Object.values(POKEMON_DB).find(p =>
+            hue >= p.colorRange.hueMin && hue <= p.colorRange.hueMax
+        );
+
+        if (match) {
+            navigation.navigate('Details', { pokemonId: match.id });
+        }
+    }
+});
+```
+
+## Object Detection Strategy
+
+### Classification Categories
+
+The planned TensorFlow model will classify objects into four categories:
+
+<CardGroup cols={2}>
+  <Card title="Person" icon="user">
+    Human subjects detected via pose estimation or facial recognition
+  </Card>
+
+  <Card title="Animal" icon="paw">
+    Living creatures with distinct shapes and movement patterns
+  </Card>
+
+  <Card title="Plant" icon="leaf">
+    Vegetation, flowers, and organic structures
+  </Card>
+
+  <Card title="Object" icon="cube">
+    Inanimate items, tools, and manufactured goods
+  </Card>
+</CardGroup>
+
+### Detection + Color Matching
+
+The AI system will combine **object classification** with **color analysis** for more accurate results:
+
+```javascript
+// Pseudo-code for future implementation
+const detectAndMatch = async (frame) => {
+    // 1. Classify object type
+    const classification = await tensorflowModel.classify(frame);
+    // Output: { type: 'animal', confidence: 0.89 }
+    
+    // 2. Extract dominant color
+    const dominantColor = await extractColor(frame);
+    // Output: { hex: '#FF5733', hue: 9 }
+    
+    // 3. Filter Pokémon by category
+    const candidates = POKEMON_DB.filter(p => 
+        p.category === classification.type
+    );
+    
+    // 4. Find color match within category
+    const match = candidates.find(p =>
+        dominantColor.hue >= p.colorRange.hueMin && 
+        dominantColor.hue <= p.colorRange.hueMax
+    );
+    
+    return match;
+};
+```
+
+<Tip>
+  This two-stage approach (classification → color matching) dramatically reduces false positives. For example, a red apple won't match Charmander because "Plant" ≠ "Fire-type Pokémon".
+</Tip>
+
+## Performance Considerations
+
+### Mobile Optimization
+
+Running ML models on mobile devices requires careful optimization:
+
+<Steps>
+  <Step title="TensorFlow Lite Conversion">
+    Full TensorFlow models are converted to TensorFlow Lite format, reducing size by 75% and inference time by 3-4x
+  </Step>
+
+  <Step title="Quantization">
+    Model weights are quantized from 32-bit floats to 8-bit integers, trading minimal accuracy for massive speed gains
+  </Step>
+
+  <Step title="Thread Isolation">
+    Frame processing runs on a dedicated thread via Worklets, keeping the UI at 60fps
+  </Step>
+
+  <Step title="Throttling">
+    Inference runs every 5-10 frames instead of every frame, balancing responsiveness with battery life
+  </Step>
+</Steps>
+
+### Benchmarks (Projected)
+
+| Metric | Target | Notes |
+|--------|--------|-------|
+| **Inference Time** | < 50ms | MobileNet V2 on modern devices |
+| **Frame Rate** | 30-60 fps | Depends on device GPU |
+| **Battery Impact** | < 5% per min | With GPU acceleration |
+| **Model Size** | < 10MB | TFLite quantized model |
+
+## Future Roadmap
+
+The ML integration is planned in phases:
+
+### Phase 1: Foundation (Current)
+- ✅ Camera integration with Vision Camera V4
+- ✅ Color extraction pipeline
+- ✅ Worklets setup for frame processing
+- ✅ Basic Pokémon matching algorithm
+
+### Phase 2: ML Integration (Planned)
+- ⏳ TensorFlow Lite model integration
+- ⏳ Object classification (Person/Animal/Plant/Object)
+- ⏳ Frame processor implementation
+- ⏳ Real-time inference pipeline
+
+### Phase 3: Advanced Features (Future)
+- 🔮 Shape/silhouette detection
+- 🔮 Multiple object tracking
+- 🔮 AR overlay for detected Pokémon
+- 🔮 Custom model training for Gen 2+ Pokémon
+
+<Note>
+  The roadmap is defined in the source README under "Roadmap de Desarrollo" and is actively being worked on by the development team.
+</Note>
+
+## Code Example: Manual Scan
+
+Here's the current implementation for manual photo capture and analysis:
+
+```javascript src/features/scanner/ScannerScreen.js
+const handleManualScan = async () => {
+    if (isProcessing) return;
+    Vibration.vibrate(70);  // Haptic feedback
+    setIsProcessing(true);
+
+    try {
+        // Capture photo
+        const photo = await cameraRef.current.takePhoto({ 
+            flash: 'off', 
+            skipMetadata: true 
+        });
+        
+        // Extract dominant color
+        const result = await ImageColors.getColors(photo.path, { 
+            fallback: '#000000' 
+        });
+        const detectedHex = result.platform === 'android' 
+            ? result.dominant 
+            : result.background;
+        const hue = hexToHue(detectedHex);
+
+        // Find matching Pokémon
+        const potentialMatches = Object.values(POKEMON_DB).filter(p =>
+            hue >= p.colorRange.hueMin && hue <= p.colorRange.hueMax
+        );
+
+        if (potentialMatches.length > 0) {
+            const randomIndex = Math.floor(Math.random() * potentialMatches.length);
+            const match = potentialMatches[randomIndex];
+
+            setDetectedPokemon(match);
+            Vibration.vibrate([0, 100, 50, 100]);  // Success pattern
+
+            setTimeout(() => {
+                navigation.navigate('Details', { 
+                    pokemonId: match.id, 
+                    themeColor: match.uiTheme 
+                });
+                setIsProcessing(false);
+                setDetectedPokemon(null);
+            }, 500);
+        } else {
+            alert("No se detectó ADN Pokémon conocido en este objeto.");
+            setIsProcessing(false);
+        }
+    } catch (error) {
+        console.error(error);
+        Vibration.vibrate(400);  // Error vibration
+        setIsProcessing(false);
+    }
+};
+```
+
+### User Experience Details
+
+- **Haptic Feedback**: Vibration confirms scan start and result
+- **Loading State**: Button shows `ActivityIndicator` while processing
+- **Error Handling**: Graceful fallback with user-friendly messages
+- **Navigation**: Auto-navigate to detail screen on successful match
+
+## Integration with Color Matching
+
+The AI detection system enhances the color matching algorithm:
+
+```
+┌─────────────────┐
+│  Camera Frame   │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  TensorFlow.js  │ ← Object classification
+│  Classification │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ Color Extraction│ ← Dominant color via hexToHue
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ ColorService    │ ← Euclidean distance matching
+│ findClosest()   │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Pokémon Match  │ ← Result + navigation
+└─────────────────┘
+```
+
+## Resources & References
+
+<CardGroup cols={2}>
+  <Card title="TensorFlow.js" icon="link" href="https://www.tensorflow.org/js">
+    Official documentation for TensorFlow.js
+  </Card>
+
+  <Card title="Vision Camera" icon="link" href="https://react-native-vision-camera.com/">
+    react-native-vision-camera V4 docs
+  </Card>
+
+  <Card title="Worklets" icon="link" href="https://github.com/margelo/react-native-worklets-core">
+    react-native-worklets-core for frame processing
+  </Card>
+
+  <Card title="TFLite" icon="link" href="https://www.tensorflow.org/lite">
+    TensorFlow Lite for mobile optimization
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Color Matching" icon="palette" href="/concepts/color-matching">
+    Learn how Euclidean distance powers Pokémon identification
+  </Card>
+
+  <Card title="Project Architecture" icon="sitemap" href="/concepts/architecture">
+    Explore the feature-based folder structure and navigation
+  </Card>
+</CardGroup>

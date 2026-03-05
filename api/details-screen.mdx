@@ -1,0 +1,359 @@
+---
+title: 'DetailsScreen'
+description: 'Pokémon detail view with PokéAPI integration, voice narration, and type-based theming'
+---
+
+## Overview
+
+The `DetailsScreen` component displays comprehensive information about a detected Pokémon. It fetches data from the PokéAPI, displays sprites, stats, and descriptions, and provides audio feedback through Pokémon cries and voice narration.
+
+**Location**: `~/workspace/source/src/features/pokedex/DetailsScreen.js`
+
+## Props
+
+<ParamField path="route" type="object" required>
+  React Navigation route object containing navigation parameters
+  
+  <Expandable title="properties">
+    <ResponseField name="params" type="object" required>
+      <Expandable title="properties">
+        <ResponseField name="pokemonId" type="number | string" required>
+          The numeric ID of the Pokémon to display (1-151 for Gen 1)
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+## State Management
+
+<ResponseField name="pokemon" type="object | null" default="null">
+  Complete Pokémon data after fetching and processing
+  
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Pokémon name in uppercase
+    </ResponseField>
+    <ResponseField name="image" type="string">
+      URL to front sprite image
+    </ResponseField>
+    <ResponseField name="cries" type="string">
+      URL to legacy Pokémon cry audio file
+    </ResponseField>
+    <ResponseField name="type" type="string">
+      Primary type (e.g., 'fire', 'water', 'grass')
+    </ResponseField>
+    <ResponseField name="weight" type="number">
+      Weight in kilograms
+    </ResponseField>
+    <ResponseField name="height" type="number">
+      Height in meters
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Spanish Pokédex entry text
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="loading" type="boolean" default="true">
+  Indicates whether data is being fetched from PokéAPI
+</ResponseField>
+
+## PokéAPI Data Fetching
+
+The component fetches data from two PokéAPI endpoints:
+
+### Endpoints
+
+1. **Pokémon Data**: `https://pokeapi.co/api/v2/pokemon/{pokemonId}`
+2. **Species Data**: `https://pokeapi.co/api/v2/pokemon-species/{pokemonId}`
+
+### Fetch Implementation
+
+```javascript
+useEffect(() => {
+    const fetchFullData = async () => {
+        try {
+            pokemonId = parseInt(pokemonId);
+            const [resData, resSpecies] = await Promise.all([
+                fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonId}`),
+                fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemonId}`)
+            ]);
+
+            const data = await resData.json();
+            const species = await resSpecies.json();
+
+            const entry = species.flavor_text_entries.find(
+                e => e.language.name === 'es'
+            );
+            const description = entry 
+                ? entry.flavor_text.replace(/\f/g, ' ') 
+                : "Datos no encontrados.";
+
+            const processedData = {
+                name: data.name.toUpperCase(),
+                cries: data.cries.legacy,
+                image: data.sprites.front_default,
+                type: data.types[0].type.name,
+                weight: data.weight / 10,
+                height: data.height / 10,
+                description: description
+            }
+
+            setPokemon(processedData);
+            setLoading(false);
+            
+            await playSound(processedData.cries);
+            setTimeout(() => {
+                hablarEntrada(description, data.name);
+            }, 800);
+
+        } catch (error) {
+            console.error("Error en la conexión con la PokéAPI", error);
+        }
+    };
+    fetchFullData();
+}, [pokemonId]);
+```
+
+<Info>
+  The component uses `Promise.all()` to fetch both endpoints concurrently for better performance
+</Info>
+
+## Display Elements
+
+### Pokémon Sprite
+
+Displays the front-facing default sprite with pixelated rendering:
+
+```jsx
+<View style={styles.imageContainer}>
+    <Image
+        source={{ uri: pokemon.image }}
+        style={styles.pixelArt}
+        resizeMode="contain"
+    />
+</View>
+```
+
+**Sprite Style**:
+```javascript
+pixelArt: {
+    width: 288,
+    height: 288,
+    imageScaling: 'pixelated',
+    imageRendering: 'pixelated',
+    resizeMode: 'stretch'
+}
+```
+
+### Name Display
+
+```jsx
+<Text style={styles.nameText}>{pokemon.name}</Text>
+```
+
+### Type Badge
+
+Type-themed colored badge:
+
+```jsx
+<View style={[styles.typeBadge, { backgroundColor: typeColor }]}>
+    <Text style={styles.typeText}>{pokemon.type.toUpperCase()}</Text>
+</View>
+```
+
+### Stats Display
+
+Weight and height information:
+
+```jsx
+<View style={styles.statsRow}>
+    <View style={styles.statBox}>
+        <Text style={styles.statValue}>{pokemon.weight} kg</Text>
+        <Text style={styles.statLabel}>PESO</Text>
+    </View>
+    <View style={styles.statBox}>
+        <Text style={styles.statValue}>{pokemon.height} m</Text>
+        <Text style={styles.statLabel}>ALTURA</Text>
+    </View>
+</View>
+```
+
+### Description (Pokédex Entry)
+
+Italicized Pokédex description in Spanish:
+
+```jsx
+<View style={styles.descriptionContainer}>
+    <Text style={styles.descriptionText}>"{pokemon.description}"</Text>
+</View>
+```
+
+## Voice Narration
+
+The component uses a custom `useDexterVoice` hook to narrate the Pokédex entry:
+
+```javascript
+const { hablarEntrada } = useDexterVoice();
+
+// Triggered 800ms after data loads
+setTimeout(() => {
+    hablarEntrada(description, data.name);
+}, 800);
+```
+
+<Note>
+  Voice narration is delayed by 800ms to allow the Pokémon cry audio to play first
+</Note>
+
+## Sound Playback
+
+### Pokémon Cry
+
+Plays the Pokémon's cry sound automatically when data loads:
+
+```javascript
+const { playSound } = useSound();
+
+await playSound(processedData.cries);
+```
+
+### Manual Sound Trigger
+
+Sound button allows replaying the cry:
+
+```jsx
+<TouchableOpacity
+    style={styles.soundButton}
+    onPress={() => playSound(pokemon.cries)}
+    activeOpacity={0.7}
+>
+    <Text style={styles.soundIcon}>🔊</Text>
+</TouchableOpacity>
+```
+
+## Type-Based Theming
+
+The screen background color adapts to the Pokémon's primary type:
+
+```javascript
+const typeColor = theme.colors.types[pokemon.type] || theme.colors.primary;
+
+return (
+    <ScrollView style={[styles.container, { backgroundColor: typeColor }]}>
+        {/* Content */}
+    </ScrollView>
+);
+```
+
+### Type Color Mapping
+
+Colors are defined in the theme configuration:
+
+```javascript
+// Example from theme/theme.js
+colors: {
+    types: {
+        fire: '#F08030',
+        water: '#6890F0',
+        grass: '#78C850',
+        electric: '#F8D030',
+        // ... more types
+    }
+}
+```
+
+## Loading State
+
+Displays a loading indicator while fetching data:
+
+```javascript
+if (loading) {
+    return (
+        <View style={styles.loaderContainer}>
+            <ActivityIndicator size="large" color={theme.colors.primary} />
+            <Text style={{ marginTop: 10, color: theme.colors.textSecondary }}>
+                Accediendo a la base de datos...
+            </Text>
+        </View>
+    );
+}
+```
+
+## Data Processing
+
+### Weight and Height Conversion
+
+PokéAPI returns weight in hectograms and height in decimeters, converted to metric:
+
+```javascript
+weight: data.weight / 10,  // hectograms to kg
+height: data.height / 10,  // decimeters to m
+```
+
+### Description Cleanup
+
+Removes form feed characters from flavor text:
+
+```javascript
+const description = entry 
+    ? entry.flavor_text.replace(/\f/g, ' ') 
+    : "Datos no encontrados.";
+```
+
+## Custom Hooks
+
+### useDexterVoice
+
+Provides text-to-speech functionality:
+
+```javascript
+const { hablarEntrada } = useDexterVoice();
+hablarEntrada(description, pokemonName);
+```
+
+### useSound
+
+Handles audio playback:
+
+```javascript
+const { playSound } = useSound();
+await playSound(audioUrl);
+```
+
+## Dependencies
+
+- `react-native-svg` - SVG rendering support (for dream world sprites)
+- `react-native-safe-area-context` - Safe area handling
+- Custom hooks: `useDexterVoice`, `useSound`
+- Theme configuration
+
+## Usage Example
+
+```javascript
+import { DetailsScreen } from './features/pokedex/DetailsScreen';
+
+// In your navigation stack
+<Stack.Screen 
+    name="Details" 
+    component={DetailsScreen}
+/>
+
+// Navigate to screen
+navigation.navigate('Details', { pokemonId: 25 }); // Pikachu
+```
+
+## Error Handling
+
+Errors during data fetching are logged to the console:
+
+```javascript
+catch (error) {
+    console.error("Error en la conexión con la PokéAPI", error);
+}
+```
+
+<Warning>
+  The component does not display error UI to the user. Consider adding error state management for production apps.
+</Warning>

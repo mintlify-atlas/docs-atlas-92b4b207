@@ -1,80 +1,268 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get PokéDex Fleek running on your device in 5 minutes"
 ---
 
-## Get started in three steps
+This guide will help you set up and run PokéDex Fleek on your Android or iOS device. The app requires a physical device since camera features don't work in simulators.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have:
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+  <Accordion title="Node.js and npm" icon="node">
+    Install Node.js 18 or later from [nodejs.org](https://nodejs.org/). This includes npm automatically.
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+    Verify installation:
+    ```bash Terminal
+    node --version
+    npm --version
+    ```
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+
+  <Accordion title="Expo CLI" icon="mobile">
+    Install Expo CLI globally:
+    ```bash Terminal
+    npm install -g expo-cli
+    ```
+  </Accordion>
+
+  <Accordion title="Physical Device" icon="mobile-screen">
+    **Important**: You need a physical Android or iOS device. The app will not work in:
+    - Expo Go app (native modules required)
+    - Android emulators (camera issues)
+    - iOS Simulator (no camera support)
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    You'll need:
+    - USB cable for device connection
+    - Developer mode enabled on your device
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## Setup Steps
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+<Steps>
+  <Step title="Clone the repository">
+    Clone the project from GitHub and navigate to the directory:
+
+    ```bash Terminal
+    git clone https://github.com/soymatudev/Pokedex-Fleek.git
+    cd Pokedex-Fleek
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all required npm packages:
+
+    <CodeGroup>
+    ```bash npm
+    npm install
+    ```
+
+    ```bash yarn
+    yarn install
+    ```
+
+    ```bash pnpm
+    pnpm install
+    ```
+    </CodeGroup>
+
+    This installs key dependencies including:
+    - `react-native-vision-camera` for camera access
+    - `expo-speech` for voice narration
+    - `react-native-image-colors` for color extraction
+    - `@react-navigation/native` for navigation
+  </Step>
+
+  <Step title="Generate native code">
+    Run Expo prebuild to generate native Android/iOS projects:
+
+    ```bash Terminal
+    npx expo prebuild
+    ```
+
+    This creates:
+    - `android/` directory for Android native code
+    - `ios/` directory for iOS native code
+
+    <Note>
+      You only need to run this once, unless you modify native dependencies in `package.json` or `app.json`.
+    </Note>
+  </Step>
+
+  <Step title="Run on your device">
+    Connect your device via USB and run the appropriate command:
+
+    <Tabs>
+      <Tab title="Android">
+        Enable USB debugging on your Android device, then:
+
+        ```bash Terminal
+        npx expo run:android
+        ```
+
+        The app will:
+        1. Build the Android APK
+        2. Install it on your connected device
+        3. Launch the app automatically
+      </Tab>
+
+      <Tab title="iOS">
+        Connect your iPhone and ensure it's trusted, then:
+
+        ```bash Terminal
+        npx expo run:ios --device
+        ```
+
+        <Warning>
+          iOS requires a Mac with Xcode installed. The first build can take 10-15 minutes.
+        </Warning>
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Grant camera permissions">
+    When the app launches for the first time:
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    1. You'll see a permission dialog asking for camera access
+    2. Tap **Allow** or **While Using the App**
+    3. The app needs camera access to scan and analyze objects
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    If you accidentally denied permissions:
+    - **Android**: Go to Settings → Apps → Pokedex Fleek → Permissions → Camera → Allow
+    - **iOS**: Go to Settings → Privacy → Camera → Pokedex Fleek → Enable
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Scan your first Pokémon">
+    Now you're ready to identify your first Pokémon!
 
-### Step 3: Go live
+    1. From the home screen, tap **"Escáner de Campo"** (Field Scanner)
+    2. Point your camera at any colorful object
+    3. Tap the **Pokéball button** at the bottom
+    4. Wait for the color analysis (1-2 seconds)
+    5. View the matched Pokémon with stats and voice narration
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    <Accordion title="How the matching works">
+      The app captures a photo, extracts the dominant color using `react-native-image-colors`, converts it to HSL hue (0-360°), and finds the Pokémon with the closest matching color range.
 
-## Next steps
+      For example:
+      - Red objects (0-30° hue) → Charmander, Flareon, Charmeleon
+      - Blue objects (180-240° hue) → Squirtle, Lapras, Vaporeon
+      - Yellow objects (40-70° hue) → Pikachu, Zapdos, Jolteon
+    </Accordion>
+  </Step>
+</Steps>
 
-Now that you have your docs running, explore these key features:
+## Your First Scan
 
-<CardGroup cols={2}>
+Here's what happens when you scan an object:
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+1. **Capture**: The camera takes a photo when you tap the Pokéball button
+2. **Extract**: `react-native-image-colors` finds the dominant color (platform-specific algorithm)
+3. **Convert**: The `hexToHue()` function converts the hex color to hue (0-360°)
+4. **Match**: The app searches `POKEMON_DB` for Pokémon with matching color ranges
+5. **Display**: Navigate to the details screen showing the matched Pokémon
+6. **Narrate**: Dexter voice reads the Pokédex entry in Spanish using `expo-speech`
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  The color matching uses **hue-based ranges** rather than Euclidean distance in this implementation. Each Pokémon is mapped to a specific hue range (e.g., Bulbasaur: 90-150° for green).
 </Note>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Camera permission denied" icon="camera">
+    If you see "Dexter necesita permisos de cámara":
+    
+    **Android**:
+    1. Open device Settings
+    2. Go to Apps → Pokedex Fleek → Permissions
+    3. Enable Camera permission
+    4. Restart the app
+
+    **iOS**:
+    1. Open device Settings
+    2. Go to Privacy → Camera
+    3. Enable Pokedex Fleek
+    4. Restart the app
+  </Accordion>
+
+  <Accordion title="Expo Go not supported" icon="circle-exclamation">
+    You may see an error like "Invariant Violation: TurboModuleRegistry.getEnforcing(...) VisionCameraProxy"
+
+    **Solution**: You cannot use Expo Go for this app. You must build a development build:
+    ```bash
+    npx expo prebuild
+    npx expo run:android  # or run:ios
+    ```
+
+    Development builds include native modules like `react-native-vision-camera`.
+  </Accordion>
+
+  <Accordion title="Android build fails" icon="android">
+    Common Android build errors:
+
+    **Gradle build failed**:
+    - Clear Gradle cache: `cd android && ./gradlew clean`
+    - Update Android SDK: Open Android Studio → SDK Manager → Update
+    
+    **ADB device not found**:
+    - Enable USB debugging: Settings → Developer Options → USB Debugging
+    - Run `adb devices` to verify connection
+    - Try a different USB cable (some are charge-only)
+  </Accordion>
+
+  <Accordion title="iOS build fails" icon="apple">
+    Common iOS build errors:
+
+    **Code signing error**:
+    - Open `ios/PokedexFleek.xcworkspace` in Xcode
+    - Select your development team in Signing & Capabilities
+    - Change bundle identifier if needed
+
+    **CocoaPods issues**:
+    ```bash Terminal
+    cd ios
+    pod deintegrate
+    pod install
+    cd ..
+    npx expo run:ios --device
+    ```
+  </Accordion>
+
+  <Accordion title="Black camera screen" icon="image">
+    If the camera view is black:
+
+    1. **Check permissions**: Verify camera access in device settings
+    2. **Restart app**: Close and reopen the app completely
+    3. **Rebuild**: Sometimes native changes need a rebuild
+       ```bash
+       npx expo prebuild --clean
+       npx expo run:android  # or run:ios
+       ```
+    4. **Check device**: Test camera with native camera app to ensure hardware works
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you have the app running, explore more:
+
+<CardGroup cols={2}>
+  <Card title="Detailed Installation" icon="download" href="/installation">
+    Platform-specific setup guides for Android Studio and Xcode
+  </Card>
+
+  <Card title="Understanding the Tech" icon="graduation-cap" href="/concepts/architecture">
+    Learn about the feature-based architecture and data flow
+  </Card>
+
+  <Card title="Camera Scanner" icon="camera" href="/features/camera-scanner">
+    Deep dive into how the camera scanning and color extraction works
+  </Card>
+
+  <Card title="Development Guide" icon="code" href="/development/running-locally">
+    Set up your local development environment and debugging tools
+  </Card>
+</CardGroup>

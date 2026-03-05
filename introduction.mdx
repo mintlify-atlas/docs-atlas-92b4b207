@@ -1,0 +1,109 @@
+---
+title: Introduction
+description: Welcome to PokéDex Fleek - an AI-powered Pokédex that identifies objects through camera scanning and color matching
+---
+
+# PokéDex Fleek
+
+PokéDex Fleek is an advanced AI-powered Pokédex built with React Native and TensorFlow.js. Unlike traditional Pokédex apps with manual search, this app acts as a field research tool that identifies objects or living beings through your device's camera, extracts their dominant colors, and maps them to Generation 1 Pokémon using chromatic proximity logic.
+
+## What Makes It Special
+
+PokéDex Fleek transforms your mobile device into an intelligent Pokémon identification system that bridges the real world with the Pokémon universe. Point your camera at any object, person, animal, or plant, and watch as the app analyzes its colors and matches it to the most similar Pokémon.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="AI-Powered Detection" icon="camera">
+    Uses computer vision models to classify targets (Person, Animal, Plant, Object) in real-time
+  </Card>
+  
+  <Card title="Color Matching Algorithm" icon="palette">
+    Calculates dominant colors in CIELAB color space and uses Euclidean Distance to find the closest matching Pokémon
+  </Card>
+  
+  <Card title="Dexter Voice Narration" icon="volume-high">
+    Text-to-speech narration in Spanish (Latin American) brings Pokédex entries to life
+  </Card>
+  
+  <Card title="Real-Time Camera Processing" icon="bolt">
+    Powered by react-native-vision-camera V4 for high-performance frame processing
+  </Card>
+</CardGroup>
+
+## Technology Stack
+
+PokéDex Fleek is built with modern mobile development technologies:
+
+| Layer | Technology |
+|-------|------------|
+| **Framework** | Expo (Development Builds) |
+| **Navigation** | React Navigation 7 |
+| **AI/Vision** | TensorFlow.js + vision-camera-tflite |
+| **Camera** | react-native-vision-camera (V4) |
+| **API** | PokéAPI (v2) |
+| **Voice** | expo-speech (Spanish Latino) |
+| **UI** | NativeWind (Tailwind CSS) + react-native-svg |
+
+## Use Cases
+
+### Educational Tool
+Perfect for learning about colors, object classification, and AI technology in a fun, interactive way.
+
+### Pokémon Fan Experience
+Bring the magic of Pokémon into the real world by discovering which Pokémon matches everyday objects.
+
+### Computer Vision Demo
+Showcase the capabilities of on-device machine learning and color analysis algorithms.
+
+## How It Works
+
+The app follows a sophisticated matching algorithm:
+
+1. **Detection**: Uses vision AI models to classify the target object
+2. **Analysis**: Calculates the dominant color in CIELAB color space for perceptual accuracy
+3. **Matching**: Applies Euclidean Distance formula to find the closest Pokémon color:
+   
+   $$d = \sqrt{(L_2 - L_1)^2 + (A_2 - A_1)^2 + (B_2 - B_1)^2}$$
+
+4. **Feedback**: Dexter's voice narrates the Pokédex entry via Text-to-Speech
+
+<Note>
+The CIELAB color space is used instead of RGB for greater perceptual accuracy to how humans perceive color differences.
+</Note>
+
+## Architecture
+
+The project follows a feature-based architecture that decouples business logic from native rendering:
+
+```text
+src/
+├── api/             # Network clients (Axios/Fetch) and PokéAPI definitions
+├── assets/          # Static resources (Audio, Sprites, Fonts)
+├── components/      # Atomic UI (PokeCard, CameraOverlay, CustomButton)
+├── features/        # Domain modules
+│   ├── pokedex/     # List and filter logic
+│   └── scanner/     # TensorFlow, Frame Processors, Color logic
+├── hooks/           # Service layer (usePokedex, useColorMatcher, useDexterVoice)
+├── navigation/      # Stack & Tab Navigators
+├── services/        # Pure logic/Helpers (EuclideanDistance, ColorConverter)
+└── store/           # Global state management (Zustand)
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running in minutes
+  </Card>
+  
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed setup instructions
+  </Card>
+</CardGroup>
+
+---
+
+<Note>
+**Developer**: Built by [@soymatudev](https://github.com/soymatudev) - De fan para fans ❤️
+</Note>
