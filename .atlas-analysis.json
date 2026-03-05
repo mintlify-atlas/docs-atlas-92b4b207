@@ -1,0 +1,71 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "PokéDex Fleek",
+  "projectDescription": "AI-powered Pokédex mobile app using computer vision and color detection to identify Pokémon through camera scanning with TensorFlow.js",
+  "theme": "aspen",
+  "primaryColor": "#DC0A2D",
+  "lightColor": "#EE1515",
+  "darkColor": "#A00D1D",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "installation"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/architecture", "concepts/color-matching", "concepts/ai-detection"]
+          },
+          {
+            "group": "Features",
+            "pages": ["features/camera-scanner", "features/pokedex-entries", "features/voice-narration", "features/color-analysis"]
+          },
+          {
+            "group": "Development",
+            "pages": ["development/project-structure", "development/running-locally", "development/building-app"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Services",
+            "pages": ["api/color-service", "api/pokeapi-integration"]
+          },
+          {
+            "group": "Hooks",
+            "pages": ["api/use-camera", "api/use-dexter-voice", "api/use-sound"]
+          },
+          {
+            "group": "Screens",
+            "pages": ["api/scanner-screen", "api/details-screen", "api/pokedex-list-screen"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time camera scanning with computer vision",
+    "Color-based Pokémon matching using Euclidean distance in LAB color space",
+    "AI-powered object detection with TensorFlow.js",
+    "Spanish Text-to-Speech narration for Pokédex entries",
+    "Integration with PokéAPI for comprehensive Pokémon data",
+    "Native mobile app built with React Native and Expo"
+  ],
+  "publicApiSurface": [
+    "ColorService.getDistance(c1, c2)",
+    "ColorService.findClosestPokemon(targetColor, pokemonColorPalette)",
+    "useDexterVoice().hablarEntrada(texto, nombrePokemon)",
+    "useDexterVoice().detenerVoz()",
+    "useCamera() - Camera permission and device management",
+    "useSound().playSound(audioUrl)",
+    "ScannerScreen - Main camera scanning interface",
+    "DetailsScreen - Pokémon details display with voice narration",
+    "PokedexListScreen - Browse all Pokémon",
+    "hexToHue(hex) - Color conversion utility"
+  ]
+}
